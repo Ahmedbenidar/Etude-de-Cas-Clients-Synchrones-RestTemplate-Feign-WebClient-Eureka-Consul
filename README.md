@@ -1,56 +1,8 @@
 # Étude de cas — Clients Synchrones : RestTemplate vs Feign vs WebClient avec Eureka et Consul
 
-Ce dépôt contient le rendu du TP « Étude de cas : Clients Synchrones (RestTemplate vs Feign vs WebClient) avec Eureka et Consul ».
 
-Il implémente deux microservices qui communiquent de façon **synchrone** :
 
-- **`service-voiture`** (port `8083`) — expose l'API des voitures ;
-- **`service-client`** (port `8084`) — consomme cette API avec **trois techniques HTTP différentes** ;
-- **`eureka-server`** (port `8761`) — serveur de découverte utilisé en mode Eureka.
-
-Le même code est ensuite basculé sur **Consul** (port `8500`) **sans modifier une seule ligne de Java** : seuls la dépendance Maven et le fichier de configuration changent.
-
----
-
-## 1. Architecture cible
-
-```
-                     ┌──────────────────────┐
-                     │  Découverte          │
-                     │  Eureka :8761        │
-                     │  ou Consul :8500     │
-                     └──────────┬───────────┘
-                                │ enregistrement / résolution du nom logique
-                                │
-   ┌────────────────────────┐   │   ┌──────────────────────────────┐
-   │   SERVICE-CLIENT       │───┼──▶│      SERVICE-VOITURE         │
-   │   :8084                │   │   │      :8083                   │
-   │                        │   │   │  GET /api/cars/byClient/{id} │
-   │  /car/rest  (RestTemplate) │  │                              │
-   │  /car/feign (Feign)    │   │   │                              │
-   │  /car/webclient (WebClient)│  │                              │
-   └────────────────────────┘   │   └──────────────────────────────┘
-```
-
-Le service client n'appelle jamais une IP ni un port : il appelle **`http://SERVICE-VOITURE/...`**. C'est la découverte de services qui fournit l'adresse réelle.
-
----
-
-## 2. Contenu du dépôt
-
-| Élément | Rôle |
-|---|---|
-| `pom.xml` | POM parent (Spring Boot 3.2.4, Spring Cloud 2023.0.0, Java 17) avec les profils Maven `eureka` et `consul` |
-| `eureka-server/` | Serveur Eureka sur le port 8761 |
-| `service-voiture/` | API voitures (en mémoire) + délai artificiel de 20 ms |
-| `service-client/` | Les trois implementations clientes (RestTemplate, Feign, WebClient) |
-| `start_all.ps1` / `stop_all.ps1` | Démarrage et arrêt de la pile (`-Mode eureka` ou `-Mode consul`) |
-| `capture_shots.ps1` | Génération des captures d'écran dans `docs/` |
-| `docs/` | Captures réelles des résultats |
-
----
-
-## 3. Partie A — Mise en place des microservices
+##  Partie A — Mise en place des microservices
 
 ### A1. Service Voiture
 
