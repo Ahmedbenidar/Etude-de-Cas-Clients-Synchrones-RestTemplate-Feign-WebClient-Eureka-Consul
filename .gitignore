@@ -1,0 +1,10 @@
+target/
+logs/
+docs-tmp/
+*.log
+*.out
+*.err
+.idea/
+*.iml
+.vscode/
+.DS_Store

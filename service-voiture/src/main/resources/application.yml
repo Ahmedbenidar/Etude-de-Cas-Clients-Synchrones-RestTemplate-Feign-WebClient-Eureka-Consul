@@ -1,0 +1,58 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: SERVICE-VOITURE
+  profiles:
+    default: eureka
+
+# Aucune base de donnees : le lab recommande explicitement une API en memoire
+# pour que MySQL n'influence pas les mesures de latence.
+app:
+  delay-ms: ${DELAY_MS:20}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics"
+  endpoint:
+    health:
+      show-details: "always"
+  metrics:
+    tags:
+      application: SERVICE-VOITURE
+
+---
+# ============ Profil EUREKA (par defaut) ============
+spring:
+  config:
+    activate:
+      on-profile: eureka
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    instance-id: ${spring.application.name}:${server.port}
+    prefer-ip-address: true
+
+---
+# ============ Profil CONSUL ============
+spring:
+  config:
+    activate:
+      on-profile: consul
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        service-name: SERVICE-VOITURE
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+        prefer-ip-address: true
+        ip-address: 127.0.0.1
+        instance-id: ${spring.application.name}:${server.port}
